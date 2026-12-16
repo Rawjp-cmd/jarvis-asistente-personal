@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071321"><meta name="description" content="JARVIS, tu asistente personal de productividad.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png" type="image/png">
+<title>J.A.R.V.I.S. — Asistente personal</title>
+<style>
+:root{--bg:#071321;--panel:#102337;--panel2:#132b41;--cyan:#65dfff;--muted:#9bb6c8;--white:#eefaff;--green:#55ddb0;--line:#24445c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#16415a 0,#071321 48%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;text-align:center;border-bottom:1px solid var(--line)}.orb{width:88px;height:88px;border:2px solid var(--cyan);border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;box-shadow:0 0 22px #43cfff66,inset 0 0 20px #43cfff33;position:relative}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #65dfff88;border-radius:50%;inset:8px}.orb:after{inset:-7px;border-style:dashed;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.orb span{font-size:27px;color:var(--cyan);font-weight:700;letter-spacing:2px}h1{margin:0;color:var(--cyan);letter-spacing:5px;font-size:27px}header p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:2px}
+main{max-width:820px;margin:auto;padding:16px;display:grid;gap:14px}.card{background:linear-gradient(145deg,#11283d,#0c1d2e);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 28px #0003}.greeting{font-size:20px;font-weight:650;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.btn,select,input{border:1px solid #31546b;background:#0a1a29;color:var(--white);border-radius:11px;padding:11px 13px;font:inherit}.btn{cursor:pointer;font-weight:650}.btn.primary{background:#0c526d;border-color:var(--cyan);color:#e7fbff}.btn:active{transform:scale(.98)}select{flex:1;min-width:130px}.progress{height:9px;background:#20394d;border-radius:20px;overflow:hidden;margin:12px 0 6px}.bar{height:100%;background:linear-gradient(90deg,#2da8d2,var(--green));width:0%;transition:width .2s}.task{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #1d394f}.task:last-child{border:0}.task input{margin:4px 0 0;accent-color:#55ddb0;width:18px;height:18px}.task time{display:block;color:var(--cyan);font-size:12px;font-weight:700}.task strong{display:block;margin:2px 0}.task small{color:var(--muted);line-height:1.4}.done strong{text-decoration:line-through;color:#83a2b3}.field{display:flex;gap:8px;flex-wrap:wrap}.field input{flex:1;min-width:140px}.status{color:var(--green);font-size:12px}.voicebox{text-align:center}.voicebox .btn{min-width:145px}.assistant{color:var(--cyan);font-weight:650;margin:10px 0 3px}.foot{text-align:center;color:#7694a8;font-size:11px;padding:6px 15px 25px}
+@media(min-width:680px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="orb"><span>J</span></div><h1>J.A.R.V.I.S.</h1><p>JUST A RATHER VERY INTELLIGENT SYSTEM</p></header>
+<main>
+<section class="card wide">
+ <div class="row between"><div><p class="greeting" id="hello">Buenas noches.</p><div class="sub" id="date"></div></div><span class="status" id="voiceStatus">SISTEMA EN LÍNEA</span></div>
+ <p class="assistant" id="response">A tu servicio. ¿Qué haremos hoy?</p>
+ <div class="row"><button class="btn primary" id="speakHello">▶ Escuchar a JARVIS</button><button class="btn" id="notify">Activar avisos</button></div>
+</section>
+<section class="card">
+ <h3 style="margin:0 0 12px">Panel de productividad</h3>
+ <div class="row between"><span class="sub">Progreso de hoy</span><strong id="percent">0%</strong></div><div class="progress"><div class="bar" id="bar"></div></div><div class="sub" id="count">0 de 0 actividades completadas</div>
+ <div style="margin-top:14px"><label class="sub" for="mode">Tipo de jornada</label><select id="mode"><option value="instituto">Instituto · lunes a viernes</option><option value="trabajo">Trabajo · fin de semana</option><option value="libre">Día libre</option><option value="ligero">Poca energía</option></select></div>
+</section>
+<section class="card">
+ <div class="row between"><h3 style="margin:0">Rutina del día</h3><button class="btn" id="readTasks">Leer rutina</button></div>
+ <div id="tasks"></div>
+</section>
+<section class="card">
+ <h3 style="margin:0 0 12px">Añadir una actividad</h3>
+ <div class="field"><input id="newTime" placeholder="Hora (ej. 4:00 p. m.)"><input id="newTask" placeholder="¿Qué necesitas hacer?"><button class="btn primary" id="add">Añadir</button></div>
+ <p class="sub">Tus actividades personalizadas se guardan en este dispositivo.</p>
+</section>
+<section class="card voicebox">
+ <h3 style="margin:0 0 8px">Control por voz</h3><p class="sub">Prueba: «JARVIS, ¿qué tengo que hacer hoy?» o «JARVIS, lee mi rutina».</p>
+ <button class="btn primary" id="listen">🎙 Hablar con JARVIS</button>
+ <p class="sub" id="heard">El micrófono se activa solo cuando lo solicitas.</p>
+ <div class="sub">El reconocimiento depende de que tu navegador admita voz y tenga permiso de micrófono.</div>
+</section>
+<section class="card wide">
+ <h3 style="margin:0 0 8px">Directiva principal</h3><p style="margin:0;color:var(--muted)">La productividad no consiste en hacerlo todo. Consiste en avanzar sin descuidar tu salud, tu descanso ni a las personas importantes.</p>
+</section>
+</main><div class="foot">J.A.R.V.I.S. · Asistente personal · Tus datos se guardan localmente en este navegador.</div>
+<script>
+const routines={
+instituto:[
+["6:15 a. m.","Despertar y activar el cuerpo","Aseo, agua y tender la cama."],["6:30 a. m.","Desayunar","Algo sencillo y nutritivo."],["6:55 a. m.","Prepararte para el instituto","Mochila, materiales y revisar pendientes."],["7:20 a. m.","Salir de casa","Dejar margen para el transporte."],["8:00 a. m. – 1:00 p. m.","Estudiar y participar","Tomar apuntes y resolver dudas."],["1:00 – 5:00 p. m.","Tiempo personal y con tu pareja","Compartir y hacer tus actividades."],["5:30 p. m.","Comer y recuperar energía","Comer y descansar unos minutos."],["6:00 p. m.","Avanzar tus estudios","45 minutos para la tarea más importante."],["7:00 p. m.","Ejercicio o desarrollo personal","Entrenar o practicar edición/programación."],["8:15 p. m.","Cenar y organizar el hogar","Preparar ropa, mochila y comida."],["9:30 p. m.","Desconectarte","Bajar el ritmo y evitar tareas largas."],["10:15 p. m.","Dormir","Priorizar la recuperación."]],
+trabajo:[
+["7:30 a. m.","Despertar sin apuros","Aseo, agua y ordenar la cama."],["8:00 a. m.","Desayunar bien","Empezar el turno con energía."],["8:30 a. m.","Ordenar un espacio de casa","20 a 30 minutos."],["9:00 a. m.","Tiempo para crecer","40 minutos de estudio o proyecto."],["10:00 a. m.","Comer y prepararte","Almorzar y alistarte."],["11:30 a. m.","Salir al trabajo","Preparar el traslado con anticipación."],["1:30 – 10:30 p. m.","Cumplir tu jornada laboral","Hidratarte y comer cuando corresponda."],["Al regresar","Recuperarte y descansar","Aseo y dormir; ajusta si tu turno termina más tarde."]],
+libre:[
+["7:30 a. m.","Despertar y asearte","Comenzar tranquilamente."],["8:00 a. m.","Desayuno completo","Comer sin apuros."],["9:00 a. m.","Entrenamiento","Fuerza o actividad física 30–45 minutos."],["10:00 a. m.","Proyecto personal","Edición audiovisual, programación o diseño."],["11:30 a. m.","Responsabilidades del hogar","Limpieza y organización."],["1:00 p. m.","Almorzar y descansar","Recuperar energía."],["3:00 p. m.","Aprender algo nuevo","Estudiar durante una hora."],["5:00 p. m.","Tiempo con tus seres queridos","Compartir con pareja o familia."],["8:30 p. m.","Revisión del día","Organizar el día siguiente."],["10:30 p. m.","Descansar","Prepararte para dormir."]],
+ligero:[
+["Al despertar","Aseo personal y agua","Haz lo básico sin exigirte demasiado."],["Por la mañana","Comer algo nutritivo","No descuidar tu alimentación."],["En cualquier momento","Ordenar durante 5 minutos","Una pequeña zona es suficiente."],["En el día","Completar una tarea importante","Dedica 20 minutos a lo urgente."],["En el día","Moverte un poco","Camina o estira suavemente."],["Por la noche","Preparar mañana y descansar","Deja lo básico listo y duerme."]]
+};
+let mode=localStorage.getItem("jarvis_mode")||"instituto", custom=JSON.parse(localStorage.getItem("jarvis_custom")||"[]"), checks=JSON.parse(localStorage.getItem("jarvis_checks")||"{}"), alarms=JSON.parse(localStorage.getItem("jarvis_alarms")||"{}");
+const $=id=>document.getElementById(id);
+function todayKey(){return new Date().toLocaleDateString("en-CA")}
+function allTasks(){return [...routines[mode].map((x,i)=>({id:mode+"-"+i,time:x[0],title:x[1],note:x[2]})),...custom]}
+function render(){
+ $("mode").value=mode;let list=allTasks(),done=list.filter(t=>checks[todayKey()+":"+t.id]).length,pct=list.length?Math.round(done/list.length*100):0;
+ $("percent").textContent=pct+"%";$("bar").style.width=pct+"%";$("count").textContent=done+" de "+list.length+" actividades completadas";
+ $("tasks").innerHTML=list.map(t=>`<div class="task ${checks[todayKey()+":"+t.id]?"done":""}"><input type="checkbox" ${checks[todayKey()+":"+t.id]?"checked":""} data-id="${t.id}"><div style="flex:1"><time>${esc(t.time)}</time><strong>${esc(t.title)}</strong><small>${esc(t.note||"Actividad personal")}</small></div>${t.custom?'<button class="btn" data-del="'+t.id+'" aria-label="Eliminar">×</button>':""}</div>`).join("");
+ $("tasks").querySelectorAll("input").forEach(el=>el.onchange=()=>{checks[todayKey()+":"+el.dataset.id]=el.checked;localStorage.setItem("jarvis_checks",JSON.stringify(checks));render()});
+ $("tasks").querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{custom=custom.filter(t=>t.id!==el.dataset.del);localStorage.setItem("jarvis_custom",JSON.stringify(custom));render()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function say(msg){$("response").textContent=msg;if(!("speechSynthesis"in window)){return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(msg);u.lang="es-MX";u.rate=.92;u.pitch=.82;let voices=speechSynthesis.getVoices();const preferred=["es-PE","es-MX","es-US","es-CO","es-AR","es-CL","es-VE","es-EC","es-BO","es-PY","es-UY","es-CR","es-PA","es-DO","es-GT","es-HN","es-NI","es-SV","es-PR"];
+let v=null;
+for(const locale of preferred){v=voices.find(x=>x.lang.toLowerCase()===locale.toLowerCase());if(v)break;}
+if(!v)v=voices.find(x=>x.lang.toLowerCase().startsWith("es-")&&!/es-ES|es-ES-/i.test(x.lang));
+if(!v)v=voices.find(x=>x.lang.toLowerCase().startsWith("es"));
+if(v)u.voice=v;speechSynthesis.speak(u)}
+function greet(){let h=new Date().getHours(),g=h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";$("hello").textContent=g+". Estoy a tu servicio."; $("date").textContent=new Date().toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+$("mode").onchange=e=>{mode=e.target.value;localStorage.setItem("jarvis_mode",mode);render();say("Jornada actualizada. He preparado tu rutina.");};
+$("add").onclick=()=>{let title=$("newTask").value.trim();if(!title)return;custom.push({id:"custom-"+Date.now(),time:$("newTime").value.trim()||"Pendiente",title,note:"Actividad añadida por ti.",custom:true});localStorage.setItem("jarvis_custom",JSON.stringify(custom));$("newTask").value="";$("newTime").value="";render();say("Actividad añadida a tu agenda.");};
+$("speakHello").onclick=()=>say("Hola. Soy JARVIS, tu asistente personal. Estoy listo para ayudarte a organizar el día. ¿Comenzamos?");
+$("readTasks").onclick=()=>{let list=allTasks();say(list.length?"Estas son tus actividades. "+list.map(t=>t.time+": "+t.title).join(". "):"No tienes actividades programadas.");};
+$("notify").onclick=async()=>{if(!("Notification"in window)){say("Este navegador no admite notificaciones.");return}let p=await Notification.requestPermission();say(p==="granted"?"Avisos activados. Mantén la aplicación abierta para recibir recordatorios programados.":"No se concedió permiso para avisos.");};
+let recognition;
+$("listen").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("heard").textContent="Tu navegador no admite reconocimiento de voz. Prueba Chrome en Android o usa los botones.";return}
+ recognition=new SR();recognition.lang="es-MX";recognition.interimResults=false;recognition.maxAlternatives=1;$("heard").textContent="Te escucho...";recognition.onresult=e=>{let q=e.results[0][0].transcript.toLowerCase();$("heard").textContent="Has dicho: "+q;if(q.includes("rutina")||q.includes("hoy")||q.includes("tareas"))$("readTasks").click();else if(q.includes("progreso"))say("Has completado "+$("percent").textContent+" de tu rutina.");else say("Te he escuchado. Puedes pedirme que lea tu rutina o consulte tus tareas.");};recognition.onerror=()=>{$("heard").textContent="No pude reconocer la voz. Revisa el permiso del micrófono.";};recognition.start();};
+function checkAlarms(){if(Notification.permission!=="granted")return;let now=new Date(),key=todayKey()+"-"+now.getHours()+":"+now.getMinutes();if(alarms[key])return;let list=allTasks();let match=list.find(t=>{let m=t.time.match(/(\d{1,2}):(\d{2})\s*(a\.\s*m\.|p\.\s*m\.)/i);if(!m)return false;let hh=+m[1]%12+(m[3].toLowerCase().startsWith("p")?12:0);return hh===now.getHours()&&+m[2]===now.getMinutes()&&!checks[todayKey()+":"+t.id]});if(match){new Notification("JARVIS · Recordatorio",{body:match.title+" — "+match.note});say("Recordatorio. "+match.title)}alarms[key]=true;localStorage.setItem("jarvis_alarms",JSON.stringify(alarms))}
+greet();render();setInterval(checkAlarms,20000);
+if("serviceWorker"in navigator && location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
